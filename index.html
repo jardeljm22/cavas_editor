@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas Editor</title>
+    <link rel="stylesheet" href="css.css">
+
+</head>
+<body>
+    <div id="header">
+        <h1>Canvas Editor</h1>
+        <div id="controls">
+            <div  id="config" >
+                <div id="div-color">
+                    <input type="color" id="color" value="#400000">
+                    <label for="color" id="span-color" >Cor</label>
+                </div>
+                <div id="div-tamanho">
+                     <input type="range" id="tamanho" min="1" max="50" value="5">
+                     <span id="tamanho-valor"></span>
+                </div>
+            </div>
+            
+            <div id="menu" >
+                <button id="clear">Limpar</button>
+                <button id="linha" >desenha linha</button>
+                <button id="free">desenho livre</button>
+                <button id="retangulo">desenhar retangulo</button>
+                <button id="borracha">borracha</button>
+            </div>
+        </div>
+    </div>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    
+    
+    <script>
+
+
+
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let desenhando ;
+        let inicialX , inicialY;
+        let limpaTela ;
+        const distanciaDocanvas = canvas.getBoundingClientRect()   // distncia do canvas para o topo e para a esquerda da tela
+        let tipoDeDesenho ;
+
+
+        
+        const desenhoLivre  =  (x2,y2 ) =>{
+            let pontox = x2 - 1 ;
+            let pontoy = y2 - 1 ;
+            ctx.beginPath();
+            ctx.moveTo(pontox,pontoy);
+            ctx.lineTo(x2,y2);
+            ctx.lineWidth = document.getElementById('tamanho').value;  // largura da linha;
+            ctx.strokeStyle = document.getElementById('color').value; // cor da linha
+            ctx.stroke(); // desenha a linha
+        }
+
+        const desenhaLinha = (x1,y1,x2,y2) =>{
+            ctx.putImageData(limpaTela,0,0);
+            ctx.beginPath();
+            ctx.strokeStyle = document.getElementById('color').value;
+            ctx.moveTo(x1,y1);
+            ctx.lineTo(x2,y2);
+            ctx.lineWidth = document.getElementById('tamanho').value;
+            ctx.stroke();
+
+
+        }
+        const borracha = ( x1,y1,x2,y2 )=>{
+        let pontox = x2 - 1 ;
+            let pontoy = y2 - 1 ;
+            ctx.beginPath();
+            ctx.moveTo(pontox,pontoy);
+            ctx.lineTo(x2,y2);
+            ctx.lineWidth = document.getElementById('tamanho').value;  // largura da linha;
+            ctx.strokeStyle = '#ffffff'; // cor do fundo do canvas para simular a borracha
+            ctx.stroke();
+        }
+
+
+        const desenhaRetangulo = (x1,y1,x2,y2) =>{
+            let largura = x2 - x1 ;
+            let altura = y2 - y1 ;
+            ctx.putImageData(limpaTela,0,0);
+            ctx.beginPath();
+            ctx.strokeStyle = document.getElementById('color').value;
+            ctx.lineWidth = document.getElementById('tamanho').value;
+            ctx.rect(x1,y1,largura,altura);
+            ctx.stroke();
+
+        }
+        // ===================  seleciona os botoes para escolher o tipo de desenho  ====================================== 
+        const botLinha = document.getElementById('linha');
+        const botLivre = document.getElementById('free');
+        const botRetangulo = document.getElementById('retangulo');
+        const botLimpar = document.getElementById('clear');
+        const botBorracha = document.getElementById('borracha');
+        const tamanhoValor = document.getElementById('tamanho-valor');
+        const inputTamanho = document.getElementById('tamanho');
+        tamanhoValor.textContent = inputTamanho.value + 'px';// coloca o valor incial no span do tamanho da largura da linha
+
+
+
+        // ===================  verifica qual tipo de desenho o usuario escolheu  ======================================
+        
+
+        inputTamanho.addEventListener('input', () => {
+            tamanhoValor.textContent = inputTamanho.value + 'px';
+        });
+        botLinha.addEventListener('click',() =>{
+            tipoDeDesenho = 'linha'
+        })
+
+        botLivre.addEventListener('click',() =>{
+            tipoDeDesenho = 'free'
+        })
+
+        botRetangulo.addEventListener('click',() =>{
+            tipoDeDesenho = 'retangulo'
+        })
+        botLimpar.addEventListener('click', ()=>{
+            ctx.clearRect(0,0,canvas.width,canvas.height)
+        })
+        botBorracha.addEventListener('click',()=>{
+            tipoDeDesenho = 'borracha'
+        })
+
+
+        //=======  verifica qual evento esta acontecendo no mouse para desenhar ou parar de desenhar ============
+
+        document.addEventListener('mousedown', (e) =>{      
+
+            limpaTela = ctx.getImageData(0,0,canvas.width,canvas.height);
+            inicialX = e.clientX - distanciaDocanvas.left ;
+            inicialY = e.clientY - distanciaDocanvas.top ;
+            desenhando = true
+        })
+        document.addEventListener('mouseup', (e) =>{
+            desenhando = false
+
+        })
+
+        document.addEventListener('mousemove', (e)=>{
+
+            let x = e.clientX -distanciaDocanvas.left;
+            let y = e.clientY - distanciaDocanvas.top;
+            if(desenhando){
+                switch(tipoDeDesenho){
+                    case 'linha':
+                        desenhaLinha(inicialX , inicialY , x, y )
+                        break;
+                    case 'retangulo':
+                        desenhaRetangulo(inicialX , inicialY , x, y )
+                        break;
+                    case 'free':
+                        desenhoLivre(x,y)
+                        break;
+                    case "borracha":
+                        borracha(inicialX , inicialY , x, y )
+                        break;
+                }
+            }
+        })
+
+    </script>
+</body>
+</html>
