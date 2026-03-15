@@ -1,7 +1,7 @@
 # cavas_editor
 🚀 Canvas Editor - Desenho Livre e Geometria  Este é um editor de desenhos interativo construído com HTML5 Canvas e JavaScript Vanilla
 
-Este é um editor de desenhos interativo construído com HTML5 Canvas e JavaScript Vanilla. O projeto permite que o usuário crie desenhos livres, formas geométricas e utilize ferramentas de edição básicas em uma interface moderna e intuitiva.
+ O projeto permite que o usuário crie desenhos livres, formas geométricas e utilize ferramentas de edição básicas em uma interface moderna e intuitiva.
 🎨 Funcionalidades
 
     Desenho Livre: Pincel com suavização de traço.
