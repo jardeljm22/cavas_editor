@@ -26,8 +26,7 @@ body {
     background-color: #ffffff;
     margin-top: 20px;
     border-radius: 15px;
-    border: none;
-    box-shadow: 8px 7px 4px rgb(28, 28, 28);
+    box-shadow: 15px 12px 15px rgb(28, 28, 28);
     -webkit-border-radius: 15px;
     -moz-border-radius: 15px;
     -ms-border-radius: 15px;
@@ -46,7 +45,9 @@ body {
     padding: 3px 5px;
     justify-content: space-around;
 }
-#menu button {
+#menu button ,#salvar{
+     background-color: #919191;
+     color: black;
     padding: 5px 15px;
     font-size: 14px;
     cursor: pointer;
@@ -56,7 +57,27 @@ body {
     box-shadow: 3px 3px 5px rgb(133, 131, 131);
      transition: transform 0.15s ease;
 }
-#menu button:hover {
+#div-salvar{
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 5px 10px;
+    justify-content: center;
+    align-items: center;
+    width: 300px;
+    height: 80px;
+    border-radius: 20px;
+    box-shadow: 3px 3px 3px rgb(53, 53, 53);
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+}   
+
+#menu button:hover ,#div-salvar:hover #salvar{
+     background-color: #919191;
+     color: black;
     transform: scale(1.1);
     transition: transform 0.15s ease;
     box-shadow: 0 0 15px rgba(128, 85, 113, 0.434);
@@ -116,3 +137,4 @@ body {
 #tamanho{
     size: 5px;
 }
+

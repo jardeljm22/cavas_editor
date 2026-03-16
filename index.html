@@ -9,6 +9,9 @@
 <body>
     <div id="header">
         <h1>Canvas Editor</h1>
+        <div id="div-salvar">
+            <button id="salvar">salvar arquivo</button>
+        </div>
         <div id="controls">
             <div  id="config" >
                 <div id="div-color">
@@ -30,7 +33,9 @@
             </div>
         </div>
     </div>
-    <canvas id="canvas" width="800" height="600"></canvas>
+    <canvas id="canvas" width="800" height="1000">
+
+    </canvas>
     
     
     <script>
@@ -42,20 +47,47 @@
         let desenhando ;
         let inicialX , inicialY;
         let limpaTela ;
-        const distanciaDocanvas = canvas.getBoundingClientRect()   // distncia do canvas para o topo e para a esquerda da tela
         let tipoDeDesenho ;
 
 
+        // ========== pintando o fundo do canvas de branco para evitar ficar transparente na hora de salvar ===========
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        //  ========== função salvar arquivo  ============================
+        const salvarArquivo = () =>{
+           let imagem = canvas.toDataURL('image/jpeg'); // converte o conteúdo do canvas para uma URL de imagem
+           const link = document.createElement('a')
+           link.href = imagem ; // define o href do link como a URL da imagem
+           link.download = 'meu-desenho.jpeg' ; // nome do arquivo a ser baixado
+           link.click() ; // simula um clique no link para iniciar o download
+
+        }
+         
+        //  pega coordenadas do canvas   =======================================================
+
+        const pegarCoordenadas = (e) =>{
+            const distanciaDocanvas = canvas.getBoundingClientRect()   // distncia do canvas para o topo e para a esquerda da tela
+            let canvasX ,canvasy;
+
+            canvasX = e.clientX - distanciaDocanvas.left ;
+            canvasY = e.clientY - distanciaDocanvas.top ;
+            return {x: canvasX , y: canvasY}
+
+        }
+
+        //============================================================================================
         
         const desenhoLivre  =  (x2,y2 ) =>{
-            let pontox = x2 - 1 ;
-            let pontoy = y2 - 1 ;
+            
             ctx.beginPath();
-            ctx.moveTo(pontox,pontoy);
+            ctx.moveTo(inicialX,inicialY);
             ctx.lineTo(x2,y2);
             ctx.lineWidth = document.getElementById('tamanho').value;  // largura da linha;
             ctx.strokeStyle = document.getElementById('color').value; // cor da linha
             ctx.stroke(); // desenha a linha
+            inicialX =x2 ;
+            inicialY = y2 ;
         }
 
         const desenhaLinha = (x1,y1,x2,y2) =>{
@@ -64,20 +96,22 @@
             ctx.strokeStyle = document.getElementById('color').value;
             ctx.moveTo(x1,y1);
             ctx.lineTo(x2,y2);
+            ctx.lineCap = 'round'; // para deixar as pontas da linha arredondadas
+            ctx.lineJoin = 'round'; // para deixar as junções da linha arredondadas
             ctx.lineWidth = document.getElementById('tamanho').value;
             ctx.stroke();
 
 
         }
         const borracha = ( x1,y1,x2,y2 )=>{
-        let pontox = x2 - 1 ;
-            let pontoy = y2 - 1 ;
             ctx.beginPath();
-            ctx.moveTo(pontox,pontoy);
+            ctx.moveTo(x1,y1);
             ctx.lineTo(x2,y2);
             ctx.lineWidth = document.getElementById('tamanho').value;  // largura da linha;
             ctx.strokeStyle = '#ffffff'; // cor do fundo do canvas para simular a borracha
             ctx.stroke();
+            inicialX = x2 ;
+            inicialY = y2 ;
         }
 
 
@@ -90,8 +124,11 @@
             ctx.lineWidth = document.getElementById('tamanho').value;
             ctx.rect(x1,y1,largura,altura);
             ctx.stroke();
-
         }
+   
+
+
+
         // ===================  seleciona os botoes para escolher o tipo de desenho  ====================================== 
         const botLinha = document.getElementById('linha');
         const botLivre = document.getElementById('free');
@@ -101,7 +138,7 @@
         const tamanhoValor = document.getElementById('tamanho-valor');
         const inputTamanho = document.getElementById('tamanho');
         tamanhoValor.textContent = inputTamanho.value + 'px';// coloca o valor incial no span do tamanho da largura da linha
-
+        const botSalvar = document.getElementById('salvar');
 
 
         // ===================  verifica qual tipo de desenho o usuario escolheu  ======================================
@@ -128,14 +165,19 @@
             tipoDeDesenho = 'borracha'
         })
 
+        botSalvar.addEventListener('click',()=>{
+            salvarArquivo();
+        })
+
 
         //=======  verifica qual evento esta acontecendo no mouse para desenhar ou parar de desenhar ============
 
         document.addEventListener('mousedown', (e) =>{      
 
             limpaTela = ctx.getImageData(0,0,canvas.width,canvas.height);
-            inicialX = e.clientX - distanciaDocanvas.left ;
-            inicialY = e.clientY - distanciaDocanvas.top ;
+            const coordenadas = pegarCoordenadas(e);
+            inicialX = coordenadas.x ;
+            inicialY = coordenadas.y ;
             desenhando = true
         })
         document.addEventListener('mouseup', (e) =>{
@@ -144,9 +186,10 @@
         })
 
         document.addEventListener('mousemove', (e)=>{
+         
 
-            let x = e.clientX -distanciaDocanvas.left;
-            let y = e.clientY - distanciaDocanvas.top;
+            let x = e.clientX - canvas.getBoundingClientRect().left ;
+            let y = e.clientY - canvas.getBoundingClientRect().top;
             if(desenhando){
                 switch(tipoDeDesenho){
                     case 'linha':
